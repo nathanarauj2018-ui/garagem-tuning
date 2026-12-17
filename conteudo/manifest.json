@@ -1,7 +1,7 @@
 {
-"version": "1.5.0",
+"version": "1.6.0",
 "shell": "1.3.0",
-"notes": "Som do motor: cada carro tem seu ronco (V8, V10, boxer, 3 cilindros...). Escapamento, turbo, remap, downpipe e válvula de alívio mudam o som. Dê a partida e segure Acelerar ou a barra de espaço.",
+"notes": "Som do motor muito mais realista: cada explosão de cada cilindro, na ordem certa de cada motor, passando pelo cano de escape e pelo silencioso. Motor de arranque, limitador de giro e estalos de verdade no escape.",
 "files": [
 {
 "path": "CREDITOS.txt",
@@ -185,8 +185,8 @@
 },
 {
 "path": "index.html",
-"size": 126692,
-"sha256": "16b8bb76dd483eb2434e8fc698b97dfe1104dcd29745bf344083660195d67210"
+"size": 129739,
+"sha256": "c87c67fe31134e8eb095bb57738295188ccf825294fa7d31d7b643ddabc1074f"
 },
 {
 "path": "vendor/GLTFLoader.js",

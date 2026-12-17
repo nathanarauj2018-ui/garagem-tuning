@@ -162,7 +162,7 @@ button{cursor:pointer}
    <li><b>Câmera 360°:</b> arraste para girar, aproxime, ou use os ângulos prontos e o giro automático.</li>
    <li><b>Concluir modificação:</b> gera o relatório com a foto do carro e a lista de compras no Mercado Livre, Shopee, Amazon e Google Shopping.</li>
    <li><b>Acessórios:</b> de 17 a 40 por carro (58 no total), só os que servem em cada modelo: motor, freios, suspensão, exterior, interior e eletrônica.</li>
-   <li><b>Som do motor:</b> cada carro tem o seu ronco, gerado em tempo real conforme os cilindros e o giro de cada motor. Escapamento, turbo, remap, downpipe, válvula de alívio e escape de titânio mudam o som: assobio do turbo, “psssh” da válvula e estalos no escape. Dê a partida e segure Acelerar (ou a barra de espaço).</li>
+   <li><b>Som do motor:</b> cada carro tem o seu ronco, gerado em tempo real a partir das explosões de cada cilindro, na ordem e no intervalo certos de cada motor, passando pelo cano de escape e pelo silencioso. Escapamento, turbo, remap, downpipe, válvula de alívio e escape de titânio mudam o som: assobio do turbo, “psssh” da válvula e estalos no escape. Dê a partida e segure Acelerar (ou a barra de espaço).</li>
    <li><b>Minha garagem:</b> salve projetos e compare depois.</li>
   </ul>
   <h3>Como os preços são calculados</h3>
@@ -516,8 +516,8 @@ const ACC=[
 const ACCS=ACC.map(([id,n,cat,p,fit,eff,q])=>({id,n,cat:cat.trim(),p,fit,eff,q}));
 const accFor=id=>{const c=ST(id);return ACCS.filter(a=>a.fit(c)).map(a=>a.id==='kitaero'?Object.assign({},a,{n:KIT[c.b][0].toUpperCase()+KIT[c.b].slice(1),p:c.k>=2?18000:c.k>=1.4?9000:4800,q:KIT[c.b].replace('kit aerodinâmico ','kit ')}):a)};
 const accSel=s=>{const ok=new Set(accFor(s.model).map(a=>a.id));return (s.acc||'').split(',').filter(x=>ok.has(x))};
-// ---------- som do motor, gerado em tempo real (Web Audio) ----------
-// Cada motor: cilindros, marcha lenta, giro máximo e "caráter"; as peças mudam escape, turbo e estalos.
+// ---------- som do motor, gerado em tempo real ----------
+// Cada explosão de cada cilindro vira um pulso de pressão que percorre o cano de escape e o silencioso.
 const ENG={
  golf:{cyl:4,idle:850,red:6500,kind:'i4'},gol:{cyl:4,idle:900,red:7000,kind:'i4na'},polo:{cyl:3,idle:800,red:6000,kind:'i3'},
  virtus:{cyl:4,idle:850,red:6300,kind:'i4na'},jetta:{cyl:4,idle:850,red:6200,kind:'i4na'},subaru:{cyl:4,idle:900,red:7900,kind:'boxer'},
@@ -525,98 +525,143 @@ const ENG={
  x3:{cyl:6,idle:700,red:7000,kind:'i6'},c63:{cyl:8,idle:750,red:7000,kind:'v8'},gtr:{cyl:6,idle:800,red:7100,kind:'v6'},
  p911:{cyl:6,idle:900,red:9000,kind:'flat6'},gallardo:{cyl:10,idle:1000,red:8800,kind:'v10'},huracan:{cyl:10,idle:1000,red:8700,kind:'v10'}
 };
-// rumble = batida irregular; sub = subharmônico (V8 cruzado); bright = brilho do escape; rough = aspereza; vol = volume
-const KIND={
- i3:{rumble:.35,sub:.15,bright:.8,rough:.35,vol:.8},i4:{rumble:.08,sub:.05,bright:.9,rough:.25,vol:.8},i4na:{rumble:.1,sub:.05,bright:1,rough:.35,vol:.75},
- boxer:{rumble:.55,sub:.35,bright:.85,rough:.4,vol:.95},i6:{rumble:.03,sub:.02,bright:1.15,rough:.15,vol:.85},v6:{rumble:.15,sub:.1,bright:1,rough:.3,vol:.95},
- v8:{rumble:.45,sub:.55,bright:.7,rough:.35,vol:1.1},flat6:{rumble:.12,sub:.08,bright:1.45,rough:.25,vol:1},v10:{rumble:.15,sub:.06,bright:1.6,rough:.2,vol:1.1}
-};
+const KVOL={i3:1,i4:.95,i4na:1,boxer:.9,i6:1.25,v6:1.25,v8:1.05,flat6:1.4,v10:1.45};
+// Engine sound DSP: firing pulses per cylinder -> exhaust pipe waveguide -> muffler -> soft clip.
+// Plain JS so it runs in an AudioWorklet, in a ScriptProcessor fallback, and in Node for offline previews.
+class EngineDSP{
+ constructor(sr){this.sr=sr;this.phase=0;this.rpm=0;this.tr=0;this.load=0;this.tl=0;this.cut=0;this.p=null;
+  this.pulse=[0,0];this.body=[0,0];this.lines=[new Float32Array(8192),new Float32Array(8192)];this.wi=0;
+  this.lp=[0,0];this.m1=[0,0];this.m2=[0,0];this.hp=[0,0];this.pops=0;this.popRate=0;this.nz=22222;this.mech=0;this.ind=0;}
+ setProfile(p){this.p=p}
+ rnd(){let x=this.nz;x^=x<<13;x^=x>>>17;x^=x<<5;this.nz=x>>>0;return this.nz/2147483648-1}
+ process(out,n){
+  const p=this.p;if(!p){for(let i=0;i<n;i++)out[i]=0;return}
+  const sr=this.sr,ev=p.events,E=ev.length;
+  for(let i=0;i<n;i++){
+   this.rpm+=(this.tr-this.rpm)*.0015;this.load+=(this.tl-this.load)*.0025;
+   const prev=this.phase;this.phase+=this.rpm/120/sr;if(this.phase>=1)this.phase-=1;
+   const wrap=this.phase<prev;
+   for(let k=0;k<E;k++){const a=ev[k].a;
+    if(wrap?(a>prev||a<=this.phase):(a>prev&&a<=this.phase)){
+     const amp=ev[k].amp*(.28+.72*this.load)*(1+p.jit*this.rnd())*(this.cut?.06:1),b=ev[k].bank;
+     this.pulse[b]+=amp;this.body[b]+=amp;}}
+   if(this.pops>0){this.pops-=1/sr;if(this.rnd()>1-this.popRate){const b=this.rnd()>0?1:0,a=p.popAmp*(.5+.5*Math.abs(this.rnd()));this.pulse[b]+=a*1.6;this.body[b]+=a}}
+   const r=this.rpm/p.red;let y=0;
+   for(let b=0;b<2;b++){
+    const x=this.pulse[b]*(.8+.2*this.rnd())+this.body[b]*p.bodyMix;
+    this.pulse[b]*=p.dP;this.body[b]*=p.dB;
+    const L=this.lines[b],ri=(this.wi-p.delay[b]+8192)&8191;
+    this.lp[b]+=(L[ri]-this.lp[b])*p.damp;
+    const v=x-p.fb*this.lp[b];L[this.wi]=v;            // open pipe end reflects with inverted sign
+    this.m1[b]+=(v-this.m1[b])*p.mc;this.m2[b]+=(this.m1[b]-this.m2[b])*p.mc;
+    const o=this.m2[b]-this.hp[b];this.hp[b]+=o*.0065; // tira o grave inaudível (abaixo de ~45 Hz)
+    y+=o*p.bank[b];
+   }
+   this.wi=(this.wi+1)&8191;
+   this.mech+=(this.rnd()-this.mech)*.7;this.ind+=((this.rnd()*(this.pulse[0]+this.pulse[1]))-this.ind)*.25;
+   y+=this.mech*.012*r*r*p.mechG+this.ind*this.load*(.3+r)*.08*p.intake;
+   out[i]=Math.tanh(y*p.drive)*p.vol;
+  }
+ }
+}
+// firing events (fraction of the 720° cycle), exhaust bank and strength, per engine type
+function engineEvents(kind,cyl){
+ const ev=[],v=[1,.93,1.04,.97,1.02,.95,1.05,.96,1,.98];
+ if(kind==='v8'){const bank=[0,1,0,0,1,0,1,1];for(let i=0;i<8;i++)ev.push({a:i/8,bank:bank[i],amp:v[i]})}
+ else if(kind==='boxer'){const off=[0,.028,0,.022],amp=[1,.82,1,.88];for(let i=0;i<4;i++)ev.push({a:i/4+off[i],bank:i%2,amp:amp[i]})}
+ else for(let i=0;i<cyl;i++)ev.push({a:i/cyl,bank:/i6|i4|i3/.test(kind)?(i<cyl/2?0:1)*0+i%2:i%2,amp:v[i%10]});
+ return ev;
+}
+
+// builds the DSP settings for a car + its parts (shared by the app and the offline preview)
+function dspProfile(s,sr,o){ // o = {kind,cyl,idle,red,turboCar,turboKit,stage,exhaust,acc:Set}
+ const ex={stock:{L:[3.4,3.4],fb:.55,damp:.3,mc:780,drive:1.7,vol:.5,pops:0},sport:{L:[2.8,2.8],fb:.62,damp:.45,mc:1700,drive:2.3,vol:.66,pops:.45},dual:{L:[2.5,2.64],fb:.66,damp:.5,mc:2400,drive:2.8,vol:.78,pops:.7}}[o.exhaust];
+ const K={i3:{body:.75,mc:1,mech:1,len:1},i4:{body:.6,mc:1,mech:1,len:1},i4na:{body:.55,mc:1.1,mech:1.2,len:1},boxer:{body:.85,mc:.9,mech:1,len:1.05},
+  i6:{body:.5,mc:1.2,mech:.9,len:1},v6:{body:.6,mc:1.05,mech:1,len:1},v8:{body:.95,mc:.78,mech:.8,len:1.12},flat6:{body:.4,mc:1.5,mech:1.6,len:.9},v10:{body:.38,mc:1.6,mech:1.5,len:.85}}[o.kind];
+ const turbo=o.turboCar||o.turboKit;let mc=ex.mc*K.mc,drive=ex.drive,vol=ex.vol,pops=ex.pops+o.stage*.18;
+ if(turbo){mc*=.75;drive*=.92}
+ if(o.acc.has('dp')){mc*=1.15;vol*=1.05;pops+=.15}
+ if(o.acc.has('titanio')){mc*=1.3;drive*=1.15;pops+=.25}
+ if(o.acc.has('valvula')){mc*=1.1;vol*=1.1}
+ if(o.acc.has('coletor'))drive*=1.1;
+ if(o.exhaust==='stock'&&o.stage<2)pops=0;
+ const ampK=Math.sqrt(4/o.cyl);
+ return {events:engineEvents(o.kind,o.cyl).map(e=>Object.assign({},e,{amp:e.amp*ampK})),red:o.red,
+  delay:ex.L.map(l=>Math.round(2*l*K.len/343*sr)),fb:ex.fb,damp:ex.damp,mc:1-Math.exp(-2*Math.PI*Math.min(mc,9000)/sr),
+  dP:Math.exp(-1/(.0011*sr)),dB:Math.exp(-1/((o.kind==='v8'?.009:.006)*sr)),bodyMix:K.body,bank:[1,1],
+  drive,vol:Math.min(vol,1),jit:o.kind==='i3'?.08:.05,mechG:K.mech,intake:o.acc.has('intake')?1:.4,popAmp:1.3,pops:Math.min(pops,1.2)};
+}
+
 const SOM=(()=>{
- let ctx=null,nodes=null,on=false,muted=false,thr=0,load=0,rpm=0,boost=0,prof=null,timer=0,lastT=0,noiseBuf=null;
+ let ctx=null,nodes=null,on=false,muted=false,thr=0,load=0,rpm=0,boost=0,prof=null,timer=0,lastT=0,noiseBuf=null,cool=0,crank=0;
  try{muted=localStorage.getItem('garagem.som')==='off'}catch(e){}
  function profile(s){
-  const e=ENG[s.model]||ENG.golf,k=KIND[e.kind],c=CARS[s.model]||{},a=new Set(accSel(s)),st=+s.engine;
-  const ex={stock:{vol:.6,bright:.75,pops:0},sport:{vol:.85,bright:1,pops:.45},dual:{vol:1,bright:1.15,pops:.7}}[s.exhaust];
-  let vol=ex.vol*k.vol,bright=ex.bright*k.bright,pops=ex.pops+st*.18,turbo=c.turbo?1:0;
-  if(s.turbo==='yes')turbo=c.turbo?1.4:1;
-  turbo*=1+st*.2;if(a.has('dp')){turbo*=1.3;vol*=1.05;pops+=.15}
-  if(a.has('titanio')){bright*=1.2;vol*=1.1;pops+=.25}if(a.has('valvula'))vol*=1.12;if(a.has('coletor'))bright*=1.1;
-  if(s.exhaust==='stock'&&st<2)pops=0;
-  const sp=stats(s);
-  return {cyl:e.cyl,idle:e.idle,red:e.red+st*150,k,vol:Math.min(vol,1.4),bright,pops:Math.min(pops,1.2),turbo,bov:turbo?(a.has('bov')?1.6:.6):0,
-   intake:a.has('intake')?1:.35,revUp:Math.max(.35,.25+sp.acc*.1),revDown:1.1};
+  const e=ENG[s.model]||ENG.golf,c=CARS[s.model]||{},a=new Set(accSel(s)),st=+s.engine,sr=ctx?ctx.sampleRate:44100;
+  const d=dspProfile(s,sr,{kind:e.kind,cyl:e.cyl,idle:e.idle,red:e.red+st*150,turboCar:!!c.turbo,turboKit:s.turbo==='yes',stage:st,exhaust:s.exhaust,acc:a});
+  d.vol=Math.min(1,d.vol*KVOL[e.kind]);
+  let turbo=c.turbo?1:0;if(s.turbo==='yes')turbo=c.turbo?1.4:1;turbo*=1+st*.2;if(a.has('dp'))turbo*=1.3;
+  return {d,idle:e.idle,red:e.red+st*150,turbo,bov:turbo?(a.has('bov')?1.6:.6):0,revUp:Math.max(.35,.25+stats(s).acc*.1),revDown:1.1};
  }
  function noise(){if(noiseBuf)return noiseBuf;const n=ctx.sampleRate*2,b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return noiseBuf=b}
  function nsrc(){const s=ctx.createBufferSource();s.buffer=noise();s.loop=true;s.start();return s}
- function curve(k){const n=1024,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i*2/n-1;c[i]=(1+k)*x/(1+k*Math.abs(x))}return c}
- function build(){
-  const g=(v)=>{const n=ctx.createGain();n.gain.value=v;return n};
-  const master=g(0),comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;master.connect(comp).connect(ctx.destination);
-  const o1=ctx.createOscillator();o1.type='sawtooth';const o2=ctx.createOscillator();o2.type='square';const o3=ctx.createOscillator();o3.type='sine';
-  const g1=g(.5),g2=g(.18),g3=g(0),nb=ctx.createBiquadFilter();nb.type='bandpass';nb.Q.value=1.2;const gn=g(0);
-  o1.connect(g1);o2.connect(g2);o3.connect(g3);nsrc().connect(nb).connect(gn);
-  const mix=g(1);[g1,g2,g3,gn].forEach(x=>x.connect(mix));
-  const sh=ctx.createWaveShaper();sh.curve=curve(6);sh.oversample='2x';
-  const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.Q.value=.9;
-  const am=g(1),lfo=ctx.createOscillator();lfo.type='sine';const lfoG=g(0);lfo.connect(lfoG).connect(am.gain);
-  const exG=g(0);mix.connect(sh).connect(lp).connect(am).connect(exG).connect(master);
-  // admissão (intake) e turbo
-  const ib=ctx.createBiquadFilter();ib.type='bandpass';ib.Q.value=.8;const ig=g(0);nsrc().connect(ib).connect(ig).connect(master);
-  const wh=ctx.createOscillator();wh.type='sine';const whG=g(0);wh.connect(whG).connect(master);
+ async function engineNode(){ // AudioWorklet when allowed, otherwise ScriptProcessor running the same code
+  try{
+   const src=`${EngineDSP.toString()}\nclass P extends AudioWorkletProcessor{constructor(){super();this.d=new EngineDSP(sampleRate);this.port.onmessage=e=>{const m=e.data;if(m.p)this.d.setProfile(m.p);if(m.rpm!=null){this.d.tr=m.rpm;this.d.tl=m.load;this.d.cut=m.cut}if(m.pops){this.d.pops=m.pops;this.d.popRate=m.rate}}}process(i,o){const ch=o[0];this.d.process(ch[0],ch[0].length);for(let c=1;c<ch.length;c++)ch[c].set(ch[0]);return true}}\nregisterProcessor('motor-garagem',P);`;
+   const url=URL.createObjectURL(new Blob([src],{type:'application/javascript'}));await ctx.audioWorklet.addModule(url);URL.revokeObjectURL(url);
+   const n=new AudioWorkletNode(ctx,'motor-garagem',{numberOfInputs:0,outputChannelCount:[1]});return {node:n,send:m=>n.port.postMessage(m)};
+  }catch(e){
+   const d=new EngineDSP(ctx.sampleRate),sp=ctx.createScriptProcessor(2048,1,1);sp.onaudioprocess=ev=>d.process(ev.outputBuffer.getChannelData(0),ev.outputBuffer.length);
+   return {node:sp,send:m=>{if(m.p)d.setProfile(m.p);if(m.rpm!=null){d.tr=m.rpm;d.tl=m.load;d.cut=m.cut}if(m.pops){d.pops=m.pops;d.popRate=m.rate}}};
+  }
+ }
+ async function build(){
+  const g=v=>{const n=ctx.createGain();n.gain.value=v;return n};
+  const master=g(0),comp=ctx.createDynamicsCompressor();comp.threshold.value=-10;comp.ratio.value=3;master.connect(comp).connect(ctx.destination);
+  const eng=await engineNode();eng.node.connect(master);
+  const wh=ctx.createOscillator();wh.type='sine';const whG=g(0);wh.connect(whG).connect(master);wh.start();
   const hb=ctx.createBiquadFilter();hb.type='bandpass';hb.frequency.value=5200;hb.Q.value=4;const hG=g(0);nsrc().connect(hb).connect(hG).connect(master);
-  [o1,o2,o3,lfo,wh].forEach(o=>o.start());
-  return {master,o1,o2,o3,g3,nb,gn,lp,am,lfo,lfoG,exG,ib,ig,wh,whG,hG};
+  return {master,eng,wh,whG,hG,comp};
  }
- function burst(t0,dur,freq,q,gain,type){ // ruído curto: estalo do escape ou alívio do turbo
-  const s=ctx.createBufferSource();s.buffer=noise();const f=ctx.createBiquadFilter();f.type=type||'bandpass';f.frequency.value=freq;f.Q.value=q;
+ function burst(t0,dur,freq,q,gain){const s=ctx.createBufferSource();s.buffer=noise();const f=ctx.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;f.Q.value=q;
   const gg=ctx.createGain();gg.gain.setValueAtTime(0,t0);gg.gain.linearRampToValueAtTime(gain,t0+.008);gg.gain.exponentialRampToValueAtTime(.001,t0+dur);
-  s.connect(f).connect(gg).connect(nodes.master);s.start(t0,Math.random());s.stop(t0+dur+.05);
- }
- function lift(){ // soltou o acelerador
-  if(!ctx||!prof)return;const t=ctx.currentTime;
-  if(prof.turbo&&boost>.35){burst(t+.02,.45,2300,.7,.35*prof.bov*boost);burst(t+.05,.3,4200,1.5,.15*prof.bov*boost)}
-  if(prof.pops&&rpm>prof.red*.5){const n=Math.round(3+prof.pops*7);for(let i=0;i<n;i++)burst(t+.08+Math.random()*.7,.05+Math.random()*.05,600+Math.random()*900,.6,(.25+Math.random()*.35)*prof.pops,'lowpass')}
+  s.connect(f).connect(gg).connect(nodes.master);s.start(t0,Math.random());s.stop(t0+dur+.05)}
+ function lift(){
+  if(!ctx||!prof||!nodes)return;const t=ctx.currentTime;
+  if(prof.turbo&&boost>.35){burst(t+.02,.45,2300,.7,.3*prof.bov*boost);burst(t+.05,.3,4200,1.5,.12*prof.bov*boost)}
+  if(prof.d.pops&&rpm>prof.red*.5)nodes.eng.send({pops:.85,rate:.0006*prof.d.pops});
  }
  function tick(){
   if(!ctx||!nodes||!prof)return;
-  const now=ctx.currentTime,dt=Math.min(.1,now-lastT||.03);lastT=now;
+  const now=ctx.currentTime,dt=Math.min(.1,now-lastT||.03);lastT=now;let cut=0;
+  if(crank>0){crank-=dt;rpm=crank>0?230:prof.idle*1.7;load=.12;nodes.eng.send({rpm,load,cut:0});return}
   load+=(thr-load)*Math.min(1,dt*10);
   const target=thr?prof.red:prof.idle,span=prof.red-prof.idle;
   rpm+=Math.sign(target-rpm)*Math.min(Math.abs(target-rpm),span*dt/(thr?prof.revUp:prof.revDown));
-  if(thr&&rpm>=prof.red-5){rpm-=span*.06} // limitador de giro
+  if(thr&&rpm>=prof.red-5&&cool<=0){rpm-=span*.035;cut=1;cool=5}cool--;
   const bt=prof.turbo?load*Math.max(0,Math.min(1,(rpm-1800)/2600)):0;boost+=(bt-boost)*Math.min(1,dt*(bt>boost?2.2:6));
-  const f=rpm/60*prof.cyl/2,r=rpm/prof.red,K=prof.k,tc=.03;
-  nodes.o1.frequency.setTargetAtTime(f,now,tc);nodes.o2.frequency.setTargetAtTime(f*2,now,tc);nodes.o3.frequency.setTargetAtTime(f/2,now,tc);
-  nodes.g3.gain.setTargetAtTime(K.sub*.45,now,tc);
-  nodes.nb.frequency.setTargetAtTime(f*3.2,now,tc);nodes.gn.gain.setTargetAtTime(K.rough*(.25+load*.5),now,tc);
-  nodes.lfo.frequency.setTargetAtTime(Math.max(2,f/ (K.sub>.3?4:2)),now,tc);nodes.lfoG.gain.setTargetAtTime(K.rumble*.5,now,tc);nodes.am.gain.setTargetAtTime(1-K.rumble*.5,now,tc);
-  nodes.lp.frequency.setTargetAtTime(Math.min(9000,(380+2600*r)*(1+load*.7)*prof.bright),now,tc);
-  nodes.exG.gain.setTargetAtTime(prof.vol*(.22+.6*r)*(.55+.45*load)*.5,now,tc);
-  nodes.ib.frequency.setTargetAtTime(500+1800*r,now,tc);nodes.ig.gain.setTargetAtTime(prof.intake*load*r*.12,now,tc);
-  nodes.wh.frequency.setTargetAtTime(2400+boost*5200+rpm*.15,now,.05);nodes.whG.gain.setTargetAtTime(Math.min(.09,boost*.055*prof.turbo),now,.05);
-  nodes.hG.gain.setTargetAtTime(Math.min(.08,boost*.05*prof.turbo),now,.05);
+  nodes.eng.send({rpm,load,cut});
+  nodes.wh.frequency.setTargetAtTime(2400+boost*5200+rpm*.15,now,.05);nodes.whG.gain.setTargetAtTime(Math.min(.08,boost*.045*prof.turbo),now,.05);
+  nodes.hG.gain.setTargetAtTime(Math.min(.06,boost*.035*prof.turbo),now,.05);
   const tb=document.getElementById('tacho');if(tb){document.getElementById('rpm').textContent=Math.round(rpm/50)*50;tb.style.setProperty('--r',Math.min(1,rpm/prof.red))}
  }
  async function start(s){
   if(on)return;on=true;
-  try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();await ctx.resume()}catch(e){on=false;return}
-  prof=profile(s);nodes=nodes||build();rpm=0;boost=0;load=0;thr=0;lastT=ctx.currentTime;
-  const t=ctx.currentTime;nodes.master.gain.cancelScheduledValues(t);nodes.master.gain.setValueAtTime(0,t);nodes.master.gain.linearRampToValueAtTime(muted?0:.9,t+.15);
-  for(let i=0;i<6;i++)burst(t+i*.11,.1,140,2,.25,'bandpass'); // motor de arranque
-  setTimeout(()=>{if(on){rpm=prof.idle*1.9}},650);
+  try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();await ctx.resume();nodes=nodes||await build()}catch(e){on=false;return}
+  prof=profile(s);nodes.eng.send({p:prof.d});rpm=0;boost=0;load=0;thr=0;crank=.65;cool=0;lastT=ctx.currentTime;
+  const t=ctx.currentTime;nodes.master.gain.cancelScheduledValues(t);nodes.master.gain.setValueAtTime(muted?0:.95,t);
   clearInterval(timer);timer=setInterval(tick,30);
  }
  function stop(){
   if(!on)return;on=false;thr=0;
-  if(ctx&&nodes){const t=ctx.currentTime;nodes.master.gain.setTargetAtTime(0,t,.12);setTimeout(()=>{if(!on){clearInterval(timer);rpm=0;ctx.suspend()}},700)}
+  if(ctx&&nodes){const t=ctx.currentTime;nodes.master.gain.setTargetAtTime(0,t,.12);setTimeout(()=>{if(!on){clearInterval(timer);rpm=0;nodes.eng.send({rpm:0,load:0,cut:0});ctx.suspend()}},700)}
  }
  return {
   start,stop,running:()=>on,
-  update(s){if(on)prof=profile(s)},
+  update(s){if(on&&nodes){prof=profile(s);nodes.eng.send({p:prof.d})}},
   throttle(v){if(!on)return;const was=thr;thr=v?1:0;if(was&&!thr)lift()},
-  mute(m){muted=m;try{localStorage.setItem('garagem.som',m?'off':'on')}catch(e){}if(ctx&&nodes&&on)nodes.master.gain.setTargetAtTime(m?0:.9,ctx.currentTime,.05)},
+  mute(m){muted=m;try{localStorage.setItem('garagem.som',m?'off':'on')}catch(e){}if(ctx&&nodes&&on)nodes.master.gain.setTargetAtTime(m?0:.95,ctx.currentTime,.05)},
   muted:()=>muted,
-  debug:()=>({rpm:Math.round(rpm),boost:+boost.toFixed(2),state:ctx&&ctx.state,prof})
+  debug:()=>({rpm:Math.round(rpm),boost:+boost.toFixed(2),state:ctx&&ctx.state,prof:prof&&{cyl:(ENG[S.model]||ENG.golf).cyl},worklet:!!(nodes&&nodes.eng.node.port)})
  };
 })();
 
