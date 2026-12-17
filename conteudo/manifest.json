@@ -1,7 +1,7 @@
 {
-"version": "1.6.0",
+"version": "1.6.1",
 "shell": "1.3.0",
-"notes": "Som do motor muito mais realista: cada explosão de cada cilindro, na ordem certa de cada motor, passando pelo cano de escape e pelo silencioso. Motor de arranque, limitador de giro e estalos de verdade no escape.",
+"notes": "Som do motor sem estalos: pulsos mais suaves, sem pipoco no escape e limitador de giro mais macio.",
 "files": [
 {
 "path": "CREDITOS.txt",
@@ -185,8 +185,8 @@
 },
 {
 "path": "index.html",
-"size": 129739,
-"sha256": "c87c67fe31134e8eb095bb57738295188ccf825294fa7d31d7b643ddabc1074f"
+"size": 129684,
+"sha256": "333738bfd176f9bf12c9bfe0a90d49fa660a1d38567675f6430d104fe60f9330"
 },
 {
 "path": "vendor/GLTFLoader.js",
