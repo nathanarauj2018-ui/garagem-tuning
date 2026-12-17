@@ -1,3 +1,0 @@
-Os arquivos 3D dos carros (.glb) ficam fora do repositório porque são grandes (cerca de 190 MB no total).
-Eles vão dentro do instalador publicado em Releases. Para gerar o instalador, coloque os .glb nesta pasta
-com os nomes que aparecem em app/index.html (cars/...).

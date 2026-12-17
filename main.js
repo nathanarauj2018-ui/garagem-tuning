@@ -9,7 +9,7 @@ protocol.registerSchemesAsPrivileged([
   { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }
 ]);
 
-const ROOT = path.join(__dirname, 'app');
+const ROOT = path.join(__dirname, 'conteudo');
 let mainWindow = null;
 
 function createWindow() {
@@ -57,11 +57,12 @@ if (!app.requestSingleInstanceLock()) {
   app.whenReady().then(() => {
     protocol.handle('app', (request) => {
       const { pathname } = new URL(request.url);
-      const file = path.normalize(path.join(ROOT, decodeURIComponent(pathname)));
-      if (!file.startsWith(ROOT)) return new Response('Not found', { status: 404 });
+      const rel = path.normalize(decodeURIComponent(pathname)).replace(/^[\\/]+/, '');
+      if (rel.startsWith('..')) return new Response('Not found', { status: 404 });
+      const file = updater.resolveFile(rel);
       return net.fetch(pathToFileURL(file).toString());
     });
-    ipcMain.handle('app-version', () => updater.VERSION);
+    ipcMain.handle('app-version', () => updater.version());
     ipcMain.handle('update-check', () => updater.check());
     ipcMain.handle('update-download', (e) => updater.downloadAndInstall((p) => { if (!e.sender.isDestroyed()) e.sender.send('update-progress', p); }));
     ipcMain.handle('update-open-page', () => updater.openPage());

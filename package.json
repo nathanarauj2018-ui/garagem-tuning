@@ -31,7 +31,7 @@
       "main.js",
       "preload.js",
       "updater.js",
-      "app/**/*"
+      "conteudo/**/*"
     ],
     "asar": true,
     "afterPack": "./build/afterPack.js",
