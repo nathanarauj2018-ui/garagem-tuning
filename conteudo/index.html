@@ -530,7 +530,7 @@ const KVOL={i3:1,i4:.95,i4na:1,boxer:.9,i6:1.25,v6:1.25,v8:1.05,flat6:1.4,v10:1.
 // Plain JS so it runs in an AudioWorklet, in a ScriptProcessor fallback, and in Node for offline previews.
 class EngineDSP{
  constructor(sr){this.sr=sr;this.phase=0;this.rpm=0;this.tr=0;this.load=0;this.tl=0;this.cut=0;this.p=null;
-  this.pulse=[0,0];this.body=[0,0];this.ps=[0,0];this.bs=[0,0];this.lines=[new Float32Array(8192),new Float32Array(8192)];this.wi=0;
+  this.pulse=[0,0];this.body=[0,0];this.lines=[new Float32Array(8192),new Float32Array(8192)];this.wi=0;
   this.lp=[0,0];this.m1=[0,0];this.m2=[0,0];this.hp=[0,0];this.pops=0;this.popRate=0;this.nz=22222;this.mech=0;this.ind=0;}
  setProfile(p){this.p=p}
  rnd(){let x=this.nz;x^=x<<13;x^=x>>>17;x^=x<<5;this.nz=x>>>0;return this.nz/2147483648-1}
@@ -545,16 +545,15 @@ class EngineDSP{
     if(wrap?(a>prev||a<=this.phase):(a>prev&&a<=this.phase)){
      const amp=ev[k].amp*(.28+.72*this.load)*(1+p.jit*this.rnd())*(this.cut?.5:1),b=ev[k].bank;
      this.pulse[b]+=amp;this.body[b]+=amp;}}
-   this.pops=0;
+   if(this.pops>0){this.pops-=1/sr;if(this.rnd()>1-this.popRate){const b=this.rnd()>0?1:0,a=p.popAmp*(.5+.5*Math.abs(this.rnd()));this.pulse[b]+=a*1.6;this.body[b]+=a}}
    const r=this.rpm/p.red;let y=0;
    for(let b=0;b<2;b++){
-    this.ps[b]+=(this.pulse[b]-this.ps[b])*p.att;this.bs[b]+=(this.body[b]-this.bs[b])*p.att*.5; // ataque suave: sem estalo
-    const x=this.ps[b]*(.94+.06*this.rnd())+this.bs[b]*p.bodyMix;
+    const x=this.pulse[b]*(.8+.2*this.rnd())+this.body[b]*p.bodyMix;
     this.pulse[b]*=p.dP;this.body[b]*=p.dB;
     const L=this.lines[b],ri=(this.wi-p.delay[b]+8192)&8191;
     this.lp[b]+=(L[ri]-this.lp[b])*p.damp;
     const v=x-p.fb*this.lp[b];L[this.wi]=v;            // open pipe end reflects with inverted sign
-    const mcr=p.mc*(.45+.55*r);this.m1[b]+=(v-this.m1[b])*mcr;this.m2[b]+=(this.m1[b]-this.m2[b])*mcr;
+    this.m1[b]+=(v-this.m1[b])*p.mc;this.m2[b]+=(this.m1[b]-this.m2[b])*p.mc;
     const o=this.m2[b]-this.hp[b];this.hp[b]+=o*.0065; // tira o grave inaudível (abaixo de ~45 Hz)
     y+=o*p.bank[b];
    }
@@ -589,8 +588,8 @@ function dspProfile(s,sr,o){ // o = {kind,cyl,idle,red,turboCar,turboKit,stage,e
  const ampK=Math.sqrt(4/o.cyl);
  return {events:engineEvents(o.kind,o.cyl).map(e=>Object.assign({},e,{amp:e.amp*ampK})),red:o.red,
   delay:ex.L.map(l=>Math.round(2*l*K.len/343*sr)),fb:ex.fb,damp:ex.damp,mc:1-Math.exp(-2*Math.PI*Math.min(mc,9000)/sr),
-  dP:Math.exp(-1/(.0018*sr)),att:1-Math.exp(-1/(.0006*sr)),dB:Math.exp(-1/((o.kind==='v8'?.009:.006)*sr)),bodyMix:K.body,bank:[1,1],
-  drive,vol:Math.min(vol,1),jit:o.kind==='i3'?.04:.025,mechG:K.mech,intake:o.acc.has('intake')?1:.4,popAmp:1.3,pops:Math.min(pops,1.2)};
+  dP:Math.exp(-1/(.0011*sr)),dB:Math.exp(-1/((o.kind==='v8'?.009:.006)*sr)),bodyMix:K.body,bank:[1,1],
+  drive,vol:Math.min(vol,1),jit:o.kind==='i3'?.08:.05,mechG:K.mech,intake:o.acc.has('intake')?1:.4,popAmp:1.3,pops:Math.min(pops,1.2)};
 }
 
 const SOM=(()=>{
@@ -629,6 +628,7 @@ const SOM=(()=>{
  function lift(){
   if(!ctx||!prof||!nodes)return;const t=ctx.currentTime;
   if(prof.turbo&&boost>.35){burst(t+.02,.45,2300,.7,.3*prof.bov*boost);burst(t+.05,.3,4200,1.5,.12*prof.bov*boost)}
+  if(prof.d.pops&&rpm>prof.red*.5)nodes.eng.send({pops:.85,rate:.0006*prof.d.pops});
  }
  function tick(){
   if(!ctx||!nodes||!prof)return;
