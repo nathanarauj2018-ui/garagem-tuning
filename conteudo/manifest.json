@@ -1,0 +1,212 @@
+{
+"version": "1.3.0",
+"shell": "1.3.0",
+"notes": "Primeira versão com atualização automática: o app avisa quando sair versão nova e se atualiza sozinho, baixando só o que mudou.",
+"files": [
+{
+"path": "CREDITOS.txt",
+"size": 4155,
+"sha256": "28a29f4b8677b40c208cdb61219b2d554087b22f9021ca4f59505ee5455bc38e"
+},
+{
+"path": "cars/1998_subaru_impreza_22b_sti.glb",
+"size": 5735720,
+"sha256": "019930964f035e4054b98f7a80e3f966f6738763297882fcb78e82b861709284"
+},
+{
+"path": "cars/1999_volkswagen_gol_2000_gti_g2.glb",
+"size": 10260100,
+"sha256": "d7875607f688819e6d1433b87e782fcb4aeb3d145688f6f1bcd00cd3aa3d7baa"
+},
+{
+"path": "cars/2011_lamborghini_gallardo_lp560_gt3.glb",
+"size": 3103280,
+"sha256": "c7408ce5ddaf92d569b787a51cf4d6fda1c75fc7fe9bbb9f9769426e041a620b"
+},
+{
+"path": "cars/2013_bmw_335i_gran_turismo_f34.glb",
+"size": 9233548,
+"sha256": "6ea4fc3f24be50a2f5822fd64ddfcbeaff8aa28027654944a7c67d1d62f2f841"
+},
+{
+"path": "cars/2013_nissan_gt-r_black_edition_coupe.glb",
+"size": 6464308,
+"sha256": "51dc7426f2cd3559b3ae57c750b1c0033c7d2f1e876c9b4111cb4ca89777f982"
+},
+{
+"path": "cars/2014_porsche_911_gt3_991.glb",
+"size": 11699432,
+"sha256": "4b568f7991c61ac5b6e3d3dc80b718e0d167c2fc248712ba6e19bea194412e40"
+},
+{
+"path": "cars/2014_volkswagen_golf_gti_mk7.glb",
+"size": 8051984,
+"sha256": "932d4e6b4ce42d3cd3cd0bb3e6c02c2c434bc01860149cb586b66b680de3e931"
+},
+{
+"path": "cars/2018_mercedes-amg_c63_amg_cabriolet.glb",
+"size": 14474580,
+"sha256": "161aa8399d26c6beffa1c1ca247fa83b1c28f5674716863cbdaa924e9535a5d6"
+},
+{
+"path": "cars/2019_bmw_m235i_xdrive_gran_coupe.glb",
+"size": 18691400,
+"sha256": "4bfec625569c8e12d2b0d697fb48618e46546cdcb05bb84763f033c6a9c2d544"
+},
+{
+"path": "cars/2020_bmw_m340i_xdrive.glb",
+"size": 16362716,
+"sha256": "fd402244fda98102a3813761aa7003fc0cb2ce83078fa3b72965834a1076633f"
+},
+{
+"path": "cars/2021_volkswagen_polo_comfortline_plus.glb",
+"size": 12666380,
+"sha256": "5ce7ba1c22780eea050274d774b70512837bb2758b57d0fbce047bc625d69fcc"
+},
+{
+"path": "cars/2021_volkswagen_virtus_1.6_msi_highline.glb",
+"size": 13554608,
+"sha256": "cb02da2a27115208830bdbf12127016cffd343f10c5b8f29617b7620548bb2a1"
+},
+{
+"path": "cars/2021_vorsteiner_lamborghini_huracan_evo_2wd.glb",
+"size": 19203340,
+"sha256": "dd0be7d49459dc9b526d1c57093b507e85e943ef54cc36c62ed8e9aa294679d1"
+},
+{
+"path": "cars/2024_bmw_x3_m40i.glb",
+"size": 23058696,
+"sha256": "73a5cb67f0a1ccce8071b381640c616ed2bf90cc7d9d0812f18c71084b88a680"
+},
+{
+"path": "cars/jetta_va3_q.glb",
+"size": 23494388,
+"sha256": "ac669e5c5e12b266ddb1d8b46cda5ca58066c2ebb68842c70a9605f06bfa6f6e"
+},
+{
+"path": "fonts/archivo-400.woff2",
+"size": 14700,
+"sha256": "07f9160163da2ec0f6376ef9d27a2bb8163f98019ba798da4baafb154e30056e"
+},
+{
+"path": "fonts/archivo-500.woff2",
+"size": 14600,
+"sha256": "ab74eca5ad115fe4cfec82ba641e5d37e4d92c58dfb1bfc1e464e9039c9d17cf"
+},
+{
+"path": "fonts/archivo-700.woff2",
+"size": 14508,
+"sha256": "abada6cd4c92a9a706f6d7ed3189f322ff43dd78b9402c7d1137465b861d2a04"
+},
+{
+"path": "fonts/archivo-800.woff2",
+"size": 14416,
+"sha256": "c26cda2400b374eb1adb6e0973c86f455e2df17ca57c6755eb37d7bde47663fb"
+},
+{
+"path": "fotos/bmw335.jpg",
+"size": 29527,
+"sha256": "d78d015e151bee7bc7f61a241f34eabf8dac9abfe5f2bf50f164055753a39723"
+},
+{
+"path": "fotos/c63.jpg",
+"size": 29988,
+"sha256": "e29954026167b534272d139a8f767d16ff6bd0d52bc5cecfe679cad51d802318"
+},
+{
+"path": "fotos/gallardo.jpg",
+"size": 28413,
+"sha256": "e3f047ff2ab9c39e36bf43f0e882a2bc6b6b6b437cc6eef564376ce1934c485d"
+},
+{
+"path": "fotos/gol.jpg",
+"size": 27020,
+"sha256": "bf2f47b78ff7a6cf7f4e1ae4c3d20244d72e873ada7338b88cb9e316f73c5535"
+},
+{
+"path": "fotos/golf.jpg",
+"size": 28597,
+"sha256": "5546db56707dd1277cb0b4e02e3b1c2fb28b9a54c0dfbac44b1d8802b0426ca5"
+},
+{
+"path": "fotos/gtr.jpg",
+"size": 28015,
+"sha256": "0ab876b276d420234736297746b85bcb709a3b2288de214946e76156af6650fb"
+},
+{
+"path": "fotos/huracan.jpg",
+"size": 30443,
+"sha256": "736975eb24b0fe0741ce16830b62ab0e48cb820f88a841bcd97594585165edbf"
+},
+{
+"path": "fotos/jetta.jpg",
+"size": 29442,
+"sha256": "68b28ceac8603ca7e84e68f1db0501c77dfda5e2191c5a26d1e6c104fb043653"
+},
+{
+"path": "fotos/m235.jpg",
+"size": 31747,
+"sha256": "fb98a6513c7e9833aa0f039f855bd1620dfd848e27796bcec65211fbdd85c0a7"
+},
+{
+"path": "fotos/m340.jpg",
+"size": 29141,
+"sha256": "c6f7d29ae9a35107f24263f556ad9e75af2b764de4af9c979a2b079543ca772f"
+},
+{
+"path": "fotos/p911.jpg",
+"size": 27537,
+"sha256": "4fd67319ce547817f7316f61127b8f0b504d85b0784fcc2d58142b8902a8b227"
+},
+{
+"path": "fotos/polo.jpg",
+"size": 30325,
+"sha256": "6b8db5d4da54080141e761583197ed147320ea6a93ac175c7f3f1bcd62dd89bd"
+},
+{
+"path": "fotos/subaru.jpg",
+"size": 29843,
+"sha256": "be97ba0b9626f651b8b7a8385083f5ed7c56f4abbf191c0333d33ccd2f2f826b"
+},
+{
+"path": "fotos/virtus.jpg",
+"size": 29690,
+"sha256": "c255ef761b525b98a42ef7c840471e496facf2b4f0487b8ff25c3793be817908"
+},
+{
+"path": "fotos/x3.jpg",
+"size": 32362,
+"sha256": "3460890c329e87e220da641788760a1551023bf153d7af3ea8c5b3ca3cbe9ad1"
+},
+{
+"path": "icon.png",
+"size": 14795,
+"sha256": "a413775062c345688deff9561118ebe6976e85625bad1287780b0fee7af67de4"
+},
+{
+"path": "index.html",
+"size": 102294,
+"sha256": "641639e6a1bbb7366c50aafe397ea4781ae22b6db323a9438d8ad4949e7c0ee8"
+},
+{
+"path": "vendor/GLTFLoader.js",
+"size": 103311,
+"sha256": "b2edda923572c73e6b30b139756d182c87e2c34d022845c6e067a9a0a9544e01"
+},
+{
+"path": "vendor/OrbitControls.js",
+"size": 26660,
+"sha256": "b4c6e53f98538535b11fd6655627d47fb5877b3ad972568bff0a7026c4b6d5c4"
+},
+{
+"path": "vendor/RoomEnvironment.js",
+"size": 3718,
+"sha256": "251b4e779abb5b432f99a326878fe239747c1fe55f390933085fc3deb20d2cea"
+},
+{
+"path": "vendor/three.min.js",
+"size": 607784,
+"sha256": "f34446bf875b5fb0dcd93819ffe1d9e182d46634ee855f5d904c6c4ac7cdbc95"
+}
+]
+}
