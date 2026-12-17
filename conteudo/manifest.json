@@ -1,7 +1,7 @@
 {
-"version": "1.4.0",
+"version": "1.5.0",
 "shell": "1.3.0",
-"notes": "Nova aba Acessórios: de 17 a 40 acessórios por carro (58 no total), só os compatíveis com cada modelo. Alguns aparecem em 3D: splitter, difusor, rack de teto, estribos e faróis de milha.",
+"notes": "Som do motor: cada carro tem seu ronco (V8, V10, boxer, 3 cilindros...). Escapamento, turbo, remap, downpipe e válvula de alívio mudam o som. Dê a partida e segure Acelerar ou a barra de espaço.",
 "files": [
 {
 "path": "CREDITOS.txt",
@@ -185,8 +185,8 @@
 },
 {
 "path": "index.html",
-"size": 115327,
-"sha256": "c8bef0398bf0cc1dbbec637e33b50c7842108ec7de2f966e5bd9dab9ef4d6deb"
+"size": 126692,
+"sha256": "16b8bb76dd483eb2434e8fc698b97dfe1104dcd29745bf344083660195d67210"
 },
 {
 "path": "vendor/GLTFLoader.js",
