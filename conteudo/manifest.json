@@ -1,7 +1,7 @@
 {
-"version": "1.3.0",
+"version": "1.4.0",
 "shell": "1.3.0",
-"notes": "Primeira versão com atualização automática: o app avisa quando sair versão nova e se atualiza sozinho, baixando só o que mudou.",
+"notes": "Nova aba Acessórios: de 17 a 40 acessórios por carro (58 no total), só os compatíveis com cada modelo. Alguns aparecem em 3D: splitter, difusor, rack de teto, estribos e faróis de milha.",
 "files": [
 {
 "path": "CREDITOS.txt",
@@ -185,8 +185,8 @@
 },
 {
 "path": "index.html",
-"size": 102294,
-"sha256": "641639e6a1bbb7366c50aafe397ea4781ae22b6db323a9438d8ad4949e7c0ee8"
+"size": 115327,
+"sha256": "c8bef0398bf0cc1dbbec637e33b50c7842108ec7de2f966e5bd9dab9ef4d6deb"
 },
 {
 "path": "vendor/GLTFLoader.js",

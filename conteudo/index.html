@@ -132,7 +132,7 @@ button{cursor:pointer}
   </div>
   <figure class="shot" style="margin:0"><img src="fotos/huracan.jpg" alt="Lamborghini Huracán EVO em 3D no estúdio do app"><figcaption>Lamborghini Huracán EVO · 610 cv</figcaption></figure>
  </div>
- <div class="wrap"><div class="facts"><div><b>15</b>carros em 3D</div><div><b>360°</b>câmera livre</div><div><b>25+</b>tipos de peça</div><div><b>4</b>lojas na lista de compras</div></div></div>
+ <div class="wrap"><div class="facts"><div><b>15</b>carros em 3D</div><div><b>360°</b>câmera livre</div><div><b>80+</b>peças e acessórios</div><div><b>4</b>lojas na lista de compras</div></div></div>
 </section>
 
 <section id="v-carros" class="view" hidden>
@@ -161,6 +161,7 @@ button{cursor:pointer}
    <li><b>Desempenho:</b> remap Stage 1 a 3, turbo, escapamento, suspensão e pneus, com potência, 0 a 100, velocidade máxima e dirigibilidade recalculadas.</li>
    <li><b>Câmera 360°:</b> arraste para girar, aproxime, ou use os ângulos prontos e o giro automático.</li>
    <li><b>Concluir modificação:</b> gera o relatório com a foto do carro e a lista de compras no Mercado Livre, Shopee, Amazon e Google Shopping.</li>
+   <li><b>Acessórios:</b> de 17 a 40 por carro (58 no total), só os que servem em cada modelo: motor, freios, suspensão, exterior, interior e eletrônica.</li>
    <li><b>Minha garagem:</b> salve projetos e compare depois.</li>
   </ul>
   <h3>Como os preços são calculados</h3>
@@ -271,8 +272,13 @@ button{cursor:pointer}
 .pre button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;font-weight:600;font-size:14px}
 .pre button:hover{border-color:var(--acc)}
 .pre span{flex:none;align-self:center;font-size:13px;color:var(--mut);margin-right:2px}
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--bg);padding:4px;border-radius:12px;margin-bottom:14px}
-.tabs button{min-height:44px;border:0;border-radius:9px;background:transparent;font-weight:700;font-size:15px}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:var(--bg);padding:4px;border-radius:12px;margin-bottom:14px}
+.tabs button{min-height:44px;border:0;border-radius:9px;background:transparent;font-weight:700;font-size:14px;padding:0 2px;overflow-wrap:anywhere}
+.acch{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:4px}.acch b{font-size:15px}.acch span{font-size:13px;color:var(--mut)}
+.accl{display:grid;gap:6px}.acci{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;text-align:left;font-size:14px;font-weight:600}
+.acci small{display:block;font-weight:500;color:var(--mut);font-size:12.5px}.acci b{white-space:nowrap;font-size:13.5px}
+.acci[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent);box-shadow:inset 0 0 0 1px var(--acc)}
+.acci[aria-pressed=true] b::before{content:'✓ ';color:var(--acc2)}
 .tabs button[aria-selected=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.15);color:var(--acc2)}
 .grp{padding:12px 0;border-top:1px solid var(--line)}
 .grp:first-child{border-top:0;padding-top:0}
@@ -294,7 +300,8 @@ button{cursor:pointer}
   <div class="tabs" role="tablist">
     <button role="tab" id="t-v" aria-selected="true" data-t="v">Visual</button>
     <button role="tab" id="t-i" aria-selected="false" data-t="i">Interior</button>
-    <button role="tab" id="t-p" aria-selected="false" data-t="p">Desempenho</button>
+    <button role="tab" id="t-p" aria-selected="false" data-t="p">Motor</button>
+    <button role="tab" id="t-a" aria-selected="false" data-t="a">Acessórios</button>
     <button role="tab" id="t-g" aria-selected="false" data-t="g">Lista</button>
   </div>
   <div id="pane" role="tabpanel"></div>
@@ -408,6 +415,100 @@ const CARS={
  huracan:{n:"Lamborghini Huracán EVO RWD 2021",url:'cars/2021_vorsteiner_lamborghini_huracan_evo_2wd.glb',hp:610,t:3.3,v:325,h:90,len:4.52,shape:'coupe',turbo:0,k:2.5,q:'lamborghini huracan',rhd:0,by:"Ddiaz Design",lic:'CC BY-NC-SA 4.0',src:'https://sketchfab.com/3d-models/2021-vorsteiner-lamborghini-huracan-evo-2wd-bc7a0fd6a5fb480a9e2420228dd19793',title:"2021 Vorsteiner Lamborghini Huracan EVO 2WD"}
 };
 Object.keys(CARS).forEach(id=>{const c=CARS[id];M[id]=Object.assign({},M[c.shape],{n:c.n,hp:c.hp,t:c.t,v:c.v,h:c.h})});
+// ---------- acessórios com compatibilidade por carro ----------
+// dados de cada carro: marca, carroceria, tração, câmbio, ano, turbo, uso
+const SPEC={
+ golf:{b:'VW',body:'hatch',drive:'fwd',gear:'dsg',year:2014,eng:'ea888'},
+ gol:{b:'VW',body:'hatch',drive:'fwd',gear:'manual',year:1999,eng:'ap'},
+ polo:{b:'VW',body:'hatch',drive:'fwd',gear:'auto',year:2021,eng:'tsi'},
+ virtus:{b:'VW',body:'sedan',drive:'fwd',gear:'auto',year:2021,eng:'msi'},
+ jetta:{b:'VW',body:'sedan',drive:'fwd',gear:'manual',year:2020,eng:'mpi'},
+ subaru:{b:'Subaru',body:'coupe',drive:'awd',gear:'manual',year:1998,eng:'ej'},
+ bmw335:{b:'BMW',body:'hatch',drive:'rwd',gear:'auto',year:2013,eng:'n55'},
+ m235:{b:'BMW',body:'sedan',drive:'awd',gear:'auto',year:2019,eng:'b48'},
+ m340:{b:'BMW',body:'sedan',drive:'awd',gear:'auto',year:2020,eng:'b58'},
+ x3:{b:'BMW',body:'suv',drive:'awd',gear:'auto',year:2024,eng:'b58'},
+ c63:{b:'Mercedes',body:'cabrio',drive:'rwd',gear:'auto',year:2018,eng:'v8'},
+ gtr:{b:'Nissan',body:'coupe',drive:'awd',gear:'dct',year:2013,eng:'vr38'},
+ p911:{b:'Porsche',body:'coupe',drive:'rwd',gear:'dct',year:2014,eng:'f6'},
+ gallardo:{b:'Lamborghini',body:'coupe',drive:'rwd',gear:'seq',year:2011,eng:'v10',race:1},
+ huracan:{b:'Lamborghini',body:'coupe',drive:'rwd',gear:'dct',year:2021,eng:'v10'}
+};
+const KIT={VW:'kit aerodinâmico estilo R',Subaru:'kit aerodinâmico STi',BMW:'kit M Performance',Mercedes:'kit aerodinâmico AMG Night',Nissan:'kit aerodinâmico Nismo',Porsche:'kit aerodinâmico GT3 RS',Lamborghini:'kit aerodinâmico em carbono'};
+const ST=id=>Object.assign({id,turbo:!!(CARS[id]||{}).turbo,k:(CARS[id]||{}).k||1},SPEC[id]||SPEC.golf);
+const ALL=()=>true, STREET=c=>!c.race, TURBO=c=>c.turbo, NA=c=>!c.turbo, NOT_AWD=c=>c.drive!=='awd', MANUAL=c=>c.gear==='manual',
+ AUTO=c=>/auto|dsg|dct/.test(c.gear), OLD=c=>c.year<2016, NEW=c=>c.year>=2013, PREMIUM=c=>c.k>=1.4, SUPER=c=>c.k>=2.2||c.eng==='vr38',
+ POPULAR=c=>c.k<1.4, ROOF=c=>/hatch|sedan|suv/.test(c.body)&&!c.race, SUV=c=>c.body==='suv', FRONT_ENG=c=>!/f6|v10/.test(c.eng), and=(...f)=>c=>f.every(g=>g(c));
+// [id, nome, categoria, preço base (R$, peça + instalação), compatível?, efeito {hp:%, t:s, h:pts, v:%}, busca]
+const ACC=[
+ // motor
+ ['intake','Filtro de ar esportivo (intake)','Motor',900,ALL,{hp:.02},'filtro de ar esportivo intake'],
+ ['velas','Velas de ignição de alto desempenho','Motor',450,ALL,{hp:.005},'vela de ignição iridium'],
+ ['radiador','Radiador de alumínio','Motor',1900,c=>POPULAR(c)||OLD(c)||c.race,{},'radiador aluminio'],
+ ['bicos','Bicos injetores de maior vazão','Motor',1800,and(POPULAR,NA),{hp:.02},'bico injetor maior vazao'],
+ ['bomba','Bomba de combustível reforçada','Motor',1500,TURBO,{hp:.01},'bomba de combustivel reforçada'],
+ ['ic','Intercooler maior','Motor',3800,TURBO,{hp:.03},'intercooler maior'],
+ ['dp','Downpipe sem catalisador restritivo','Motor',3200,TURBO,{hp:.04},'downpipe'],
+ ['bov','Válvula de alívio (blow-off)','Motor',1100,TURBO,{},'valvula de alivio blow off'],
+ ['metanol','Kit de injeção de água e metanol','Motor',4500,and(TURBO,STREET,PREMIUM),{hp:.04},'kit injecao agua metanol'],
+ ['coletor','Coletor de escape dimensionado','Motor',2800,NA,{hp:.04},'coletor de escape dimensionado'],
+ ['tbi','Corpo de borboleta maior (TBI)','Motor',1600,and(NA,POPULAR),{hp:.03},'corpo de borboleta maior tbi'],
+ ['comando','Comando de válvulas bravo','Motor',3500,and(NA,POPULAR),{hp:.08,v:.02},'comando de valvulas bravo'],
+ ['nitro','Kit de nitro (óxido nitroso)','Motor',5500,and(NA,POPULAR),{hp:.2,t:-.6},'kit nitro oxido nitroso'],
+ ['titanio','Escape completo em titânio','Motor',9000,PREMIUM,{hp:.03},'escapamento titanio'],
+ ['valvula','Escape com válvula (borboleta) no painel','Motor',3900,c=>STREET(c)&&PREMIUM(c),{},'escapamento com valvula borboleta'],
+ ['tcu','Remap do câmbio automático (TCU)','Motor',2500,AUTO,{t:-.2},'remap cambio tcu'],
+ ['dsgcool','Radiador de óleo do câmbio','Motor',2200,c=>/dsg|dct/.test(c.gear),{},'radiador oleo cambio'],
+ ['embreagem','Embreagem reforçada (cerâmica)','Motor',3500,MANUAL,{t:-.1},'embreagem ceramica reforçada'],
+ ['volante_m','Volante do motor leve','Motor',2400,MANUAL,{t:-.1},'volante do motor leve'],
+ ['lsd','Diferencial autoblocante (LSD)','Motor',6500,and(NOT_AWD,c=>!c.race),{h:4,t:-.1},'diferencial autoblocante lsd'],
+ // freios
+ ['bbk','Kit big brake (pinças de 6 pistões)','Freios',9500,and(STREET,c=>!SUPER(c)),{h:3},'kit big brake 6 pistoes'],
+ ['pastilhas','Discos ranhurados e pastilhas esportivas','Freios',2400,ALL,{h:2},'disco de freio ranhurado pastilha esportiva'],
+ ['flex','Flexíveis de freio em malha de aço','Freios',700,ALL,{h:1},'flexivel de freio malha de aço'],
+ ['ccb','Freios de carbono-cerâmica','Freios',38000,SUPER,{h:3},'freio carbono ceramica'],
+ // suspensão
+ ['estab','Barras estabilizadoras reforçadas','Suspensão',2600,ALL,{h:3},'barra estabilizadora reforçada'],
+ ['strut','Barra anti-torção dianteira','Suspensão',800,and(FRONT_ENG,c=>!SUV(c)),{h:2},'barra anti torção dianteira'],
+ ['buchas','Buchas de poliuretano','Suspensão',1400,ALL,{h:2},'bucha poliuretano'],
+ ['camber','Kit de cambagem ajustável','Suspensão',1800,c=>!SUV(c)&&!(POPULAR(c)&&c.body==='sedan'),{h:2},'kit cambagem ajustavel'],
+ ['ar','Suspensão a ar (air ride)','Suspensão',14000,STREET,{},'suspensao a ar air ride'],
+ ['espac','Espaçadores de roda','Suspensão',900,STREET,{h:1},'espaçador de roda'],
+ ['liftkit','Kit lift e pneus de uso misto','Suspensão',7500,SUV,{h:-4},'kit lift pneu at'],
+ // exterior
+ ['kitaero','',' Exterior',0,ALL,{},''], // nome e preço por marca, ver abaixo
+ ['splitter','Splitter dianteiro','Exterior',1500,c=>!c.race,{h:1},'splitter dianteiro'],
+ ['difusor','Difusor traseiro','Exterior',1700,c=>!c.race,{},'difusor traseiro'],
+ ['capo','Capô em fibra de carbono','Exterior',6500,c=>FRONT_ENG(c)&&!SUV(c),{t:-.05},'capo fibra de carbono'],
+ ['retro','Capas de retrovisor em carbono','Exterior',1200,ALL,{},'capa retrovisor carbono'],
+ ['grade','Grade dianteira black piano','Exterior',900,and(FRONT_ENG,c=>!c.race),{},'grade dianteira black piano'],
+ ['fume','Lanternas traseiras fumê','Exterior',1100,c=>STREET(c)&&!SUPER(c),{},'lanterna fume'],
+ ['led','Lâmpadas full LED nos faróis','Exterior',700,and(OLD,STREET),{},'kit lampada led farol'],
+ ['milha','Faróis de milha em LED','Exterior',900,c=>STREET(c)&&(SUV(c)||POPULAR(c)),{},'farol de milha led'],
+ ['rack','Rack de teto (bagageiro)','Exterior',1500,ROOF,{v:-.02},'rack de teto bagageiro'],
+ ['engate','Engate de reboque','Exterior',1300,c=>SUV(c)||c.body==='sedan',{},'engate reboque'],
+ ['estribo','Estribos laterais','Exterior',1800,SUV,{},'estribo lateral'],
+ ['carter','Protetor de cárter','Exterior',600,c=>STREET(c)&&(POPULAR(c)||SUV(c)||OLD(c)),{},'protetor de carter'],
+ ['wide','Kit widebody (para-lamas alargados)','Exterior',12000,c=>/hatch|coupe/.test(c.body)&&STREET(c),{h:2},'kit widebody'],
+ ['ppf','Película de proteção de pintura (PPF)','Exterior',7500,PREMIUM,{},'pelicula ppf protecao pintura'],
+ ['vitri','Vitrificação da pintura','Exterior',1500,POPULAR,{},'vitrificacao de pintura'],
+ ['capota','Capota de lona nova','Exterior',9500,c=>c.body==='cabrio',{},'capota conversivel'],
+ // interior e eletrônica
+ ['manopla','Manopla de câmbio esportiva','Interior e eletrônica',350,MANUAL,{},'manopla cambio esportiva'],
+ ['manom','Manômetro de pressão do turbo','Interior e eletrônica',650,TURBO,{},'manometro turbo digital'],
+ ['pedalbox','Módulo de aceleração (pedal booster)','Interior e eletrônica',900,c=>c.year>=2005&&POPULAR(c)&&NA(c),{},'modulo de aceleração pedal'],
+ ['obd','Scanner OBD2 Bluetooth','Interior e eletrônica',250,c=>c.year>=2005,{},'scanner obd2 bluetooth'],
+ ['camera','Câmera de ré com sensor de estacionamento','Interior e eletrônica',1000,c=>STREET(c)&&(OLD(c)||POPULAR(c)),{},'camera de re sensor estacionamento'],
+ ['alarme','Alarme com rastreador','Interior e eletrônica',1200,POPULAR,{},'alarme com rastreador'],
+ ['inducao','Carregador por indução','Interior e eletrônica',400,c=>NEW(c)&&STREET(c)&&POPULAR(c),{},'carregador por inducao veicular'],
+ ['hud','Head-up display (HUD)','Interior e eletrônica',700,c=>STREET(c)&&(POPULAR(c)||OLD(c)),{},'head up display carro'],
+ ['cinto','Cintos de 4 pontos','Interior e eletrônica',1800,c=>/hatch|coupe/.test(c.body),{},'cinto 4 pontos'],
+ ['extintor','Extintor de pista com suporte','Interior e eletrônica',500,ALL,{},'extintor automotivo suporte'],
+];
+const ACCS=ACC.map(([id,n,cat,p,fit,eff,q])=>({id,n,cat:cat.trim(),p,fit,eff,q}));
+const accFor=id=>{const c=ST(id);return ACCS.filter(a=>a.fit(c)).map(a=>a.id==='kitaero'?Object.assign({},a,{n:KIT[c.b][0].toUpperCase()+KIT[c.b].slice(1),p:c.k>=2?18000:c.k>=1.4?9000:4800,q:KIT[c.b].replace('kit aerodinâmico ','kit ')}):a)};
+const accSel=s=>{const ok=new Set(accFor(s.model).map(a=>a.id));return (s.acc||'').split(',').filter(x=>ok.has(x))};
+
 const PAINT=[['#d7261e','Vermelho'],['#15161a','Preto'],['#f2f2ee','Branco'],['#b9bec4','Cor original'],['#1f4fd1','Azul'],['#f2c200','Amarelo'],['#1f4d36','Verde inglês'],['#ff6a13','Laranja'],['#5b2d8e','Roxo']];
 const RIMC=[['#c9ccd1','Prata (de fábrica)'],['#3a3d42','Grafite'],['#17181b','Preto fosco'],['#c9a23a','Dourado'],['#8c6a3e','Bronze'],['#f0f0f0','Branco']];
 const NEON=[['none','Sem neon'],['#2f8cff','Azul'],['#ff2fb4','Rosa'],['#29ff8a','Verde'],['#ff2a2a','Vermelho'],['#e8f4ff','Branco'],['#9b5cff','Roxo']];
@@ -481,13 +582,13 @@ const LOJAS=[
  ['Google Shopping',q=>'https://www.google.com/search?tbm=shop&q='+encodeURIComponent(q)]
 ];
 let car='';try{car=localStorage.getItem('garagem.carro')||''}catch(e){}
-const BASE={model:'golf',paint:'#b9bec4',acab:'brilho',pinca:'#c8102e',bancos:'orig',costura:'orig',luz:'none',volante:'orig',multi:'orig',som:'orig',gaiola:'no',stripe:'none',stc:'#ffffff',rim:'orig',size:'16',rimc:'#c9ccd1',spoiler:'none',skirt:'no',tint:'0.12',neon:'none',engine:'0',turbo:'no',exhaust:'stock',susp:'stock',tires:'rua'};
+const BASE={model:'golf',acc:'',paint:'#b9bec4',acab:'brilho',pinca:'#c8102e',bancos:'orig',costura:'orig',luz:'none',volante:'orig',multi:'orig',som:'orig',gaiola:'no',stripe:'none',stc:'#ffffff',rim:'orig',size:'16',rimc:'#c9ccd1',spoiler:'none',skirt:'no',tint:'0.12',neon:'none',engine:'0',turbo:'no',exhaust:'stock',susp:'stock',tires:'rua'};
 const PRE=[
  ['De fábrica',{}],
- ['Rua',{paint:'#d7261e',rim:'multi',size:'18',rimc:'#3a3d42',spoiler:'lip',tint:'0.45',engine:'1',exhaust:'sport',susp:'sport',tires:'esp'}],
- ['Track day',{bancos:'concha',gaiola:'yes',pinca:'#f2b705',volante:'camurca',paint:'#f2f2ee',stripe:'two',stc:'#1f4fd1',rim:'mesh',size:'18',rimc:'#c9a23a',spoiler:'wing',skirt:'yes',engine:'2',turbo:'yes',exhaust:'dual',susp:'coil',tires:'slick'}],
- ['Show car',{luz:'#ff2fb4',bancos:'verm',costura:'#c8102e',som:'sub',multi:'cp',acab:'metal',paint:'#5b2d8e',rim:'dish',size:'20',rimc:'#f0f0f0',spoiler:'lip',skirt:'yes',tint:'0.9',neon:'#ff2fb4',susp:'coil',exhaust:'dual'}],
- ['Aventureiro',{paint:'#1f4d36',rim:'5',size:'16',rimc:'#17181b',susp:'lift',tires:'rua',stripe:'one',stc:'#f2c200'}]
+ ['Rua',{acc:'intake,velas,fume,retro,pastilhas',paint:'#d7261e',rim:'multi',size:'18',rimc:'#3a3d42',spoiler:'lip',tint:'0.45',engine:'1',exhaust:'sport',susp:'sport',tires:'esp'}],
+ ['Track day',{acc:'pastilhas,flex,estab,buchas,camber,cinto,extintor,splitter,difusor,lsd,strut',bancos:'concha',gaiola:'yes',pinca:'#f2b705',volante:'camurca',paint:'#f2f2ee',stripe:'two',stc:'#1f4fd1',rim:'mesh',size:'18',rimc:'#c9a23a',spoiler:'wing',skirt:'yes',engine:'2',turbo:'yes',exhaust:'dual',susp:'coil',tires:'slick'}],
+ ['Show car',{acc:'kitaero,wide,ar,fume,retro,vitri,ppf,splitter',luz:'#ff2fb4',bancos:'verm',costura:'#c8102e',som:'sub',multi:'cp',acab:'metal',paint:'#5b2d8e',rim:'dish',size:'20',rimc:'#f0f0f0',spoiler:'lip',skirt:'yes',tint:'0.9',neon:'#ff2fb4',susp:'coil',exhaust:'dual'}],
+ ['Aventureiro',{acc:'carter,milha,rack,liftkit,estribo,engate',paint:'#1f4d36',rim:'5',size:'16',rimc:'#17181b',susp:'lift',tires:'rua',stripe:'one',stc:'#f2c200'}]
 ];
 
 let S, hist=[], tab='v', run=false;
@@ -499,16 +600,18 @@ if(!M[S.model])S.model='coupe';
 
 function stats(s){
  const m=M[s.model];
- const mult=1+EM(s)[s.engine]+(s.turbo==='yes'?TB(s):0)+({stock:0,sport:.04,dual:.06})[s.exhaust];
+ const ae=accSel(s).map(id=>(ACCS.find(a=>a.id===id)||{}).eff||{}),sum=k=>ae.reduce((a,e)=>a+(e[k]||0),0);
+ const mult=1+sum('hp')+EM(s)[s.engine]+(s.turbo==='yes'?TB(s):0)+({stock:0,sport:.04,dual:.06})[s.exhaust];
  const hp=Math.round(m.hp*mult);
  const grip={rua:1,esp:1.06,slick:1.12}[s.tires];
- const acc=m.t*Math.pow(m.hp/hp,.75)/Math.sqrt(grip)*(s.susp==='lift'?1.04:1);
- const top=Math.round(m.v*Math.cbrt(hp/m.hp)*(s.susp==='lift'?.95:1)*(s.spoiler==='wing'?.98:1));
- const hand=Math.max(0,Math.min(100,m.h+({stock:0,sport:8,coil:16,lift:-12})[s.susp]+({rua:0,esp:8,slick:15})[s.tires]+({none:0,lip:2,wing:6})[s.spoiler]+(s.skirt==='yes'?1:0)+(+s.size>=18&&s.rim!=='orig'?2:0)+(s.bancos==='concha'?2:0)+(s.gaiola==='yes'?3:0)));
+ const acc=m.t*Math.pow(m.hp/hp,.75)/Math.sqrt(grip)*(s.susp==='lift'?1.04:1)+sum('t');
+ const top=Math.round(m.v*Math.cbrt(hp/m.hp)*(s.susp==='lift'?.95:1)*(s.spoiler==='wing'?.98:1)*(1+sum('v')));
+ const hand=Math.max(0,Math.min(100,m.h+({stock:0,sport:8,coil:16,lift:-12})[s.susp]+({rua:0,esp:8,slick:15})[s.tires]+({none:0,lip:2,wing:6})[s.spoiler]+(s.skirt==='yes'?1:0)+(+s.size>=18&&s.rim!=='orig'?2:0)+(s.bancos==='concha'?2:0)+(s.gaiola==='yes'?3:0)+sum('h')));
  return {hp,acc,top,hand};
 }
 const label=(g,v)=>{const o=g.o.find(x=>x[0]===v);return o?o[1].replace(/ \((de fábrica|original)\)/,''):'Personalizada'};
-function parts(s){return G.filter(g=>g.p&&(!g.show||g.show(s))).map(g=>{const p=price(g,s);let t=g.t+': '+label(g,s[g.k]);if(g.k==='rim')t='Rodas '+label(g,s.rim)+' aro '+s.size;if(g.k==='paint')t='Envelopamento '+label(g,s.paint).toLowerCase()+', '+cor('acab',s.acab);if(g.k==='tires')t='Pneus '+label(g,s.tires).toLowerCase()+' aro '+TSZ(s)+' (jogo)';const q=Q[g.k]?Q[g.k](s,car.trim()||(CARS[s.model]?CARS[s.model].q:'')).replace(/\s+/g,' ').trim():'';return[t,p,q]}).filter(x=>x[1]>0)}
+function parts(s){return G.filter(g=>g.p&&(!g.show||g.show(s))).map(g=>{const p=price(g,s);let t=g.t+': '+label(g,s[g.k]);if(g.k==='rim')t='Rodas '+label(g,s.rim)+' aro '+s.size;if(g.k==='paint')t='Envelopamento '+label(g,s.paint).toLowerCase()+', '+cor('acab',s.acab);if(g.k==='tires')t='Pneus '+label(g,s.tires).toLowerCase()+' aro '+TSZ(s)+' (jogo)';const q=Q[g.k]?Q[g.k](s,car.trim()||(CARS[s.model]?CARS[s.model].q:'')).replace(/\s+/g,' ').trim():'';return[t,p,q]}).filter(x=>x[1]>0).concat(accParts(s))}
+function accParts(s){const list=accFor(s.model),c=car.trim()||(CARS[s.model]?CARS[s.model].q:'');return accSel(s).map(id=>list.find(a=>a.id===id)).filter(Boolean).map(a=>[a.n,Math.round(a.p*KP(s)/50)*50,(a.q+' '+c).trim()])}
 const total=s=>parts(s).reduce((a,x)=>a+x[1],0);
 
 function wheel(cx,cy){
@@ -817,6 +920,13 @@ function init3d(){
   if(s.exhaust==='stock'){pipe(W*.28,.04,false);pipe(-W*.28,.04,false)}
   if(s.exhaust==='sport')pipe(W*.25,.055,true);
   if(s.exhaust==='dual'){pipe(W*.29,.048,true);pipe(-W*.29,.048,true)}
+  const sel=new Set(accSel(s));
+  if(sel.has('splitter'))ex.add(box3(.34,.022,W*.82,black,x1-.14,.13,0));
+  if(sel.has('difusor')){ex.add(box3(.42,.03,W*.66,black,x0+.2,.19,0,-.12));[-.24,0,.24].forEach(z=>ex.add(box3(.36,.09,.015,black,x0+.2,.21,z*W/1.8)))}
+  if(sel.has('estribo'))[1,-1].forEach(z=>ex.add(box3(Math.max(.4,xf-xr-2*wr-.08),.035,.17,chrome,(xr+xf)/2,wr*.85,z*(sz+.09))));
+  if(sel.has('milha'))[1,-1].forEach(z=>ex.add(box3(.05,.07,.13,new T.MeshStandardMaterial({color:'#fff8e0',emissive:'#fff1c2',emissiveIntensity:1}),x1-.04,.34,z*W*.27)));
+  if(sel.has('rack')){const rc=new T.Raycaster(new T.Vector3((xr+xf)/2,H+1,0),new T.Vector3(0,-1,0)),h=rc.intersectObject(g.bodyR.children[0],true)[0],ry=(h?h.point.y-baseY:H)+.05;
+   [-.35,.35].forEach(dx=>ex.add(box3(.06,.05,W*.74,black,(xr+xf)/2+dx,ry,0)));[1,-1].forEach(z=>ex.add(box3(1.05,.04,.04,black,(xr+xf)/2,ry-.02,z*W*.34)))}
   g.seatM.forEach(o=>{if(s.bancos==='orig')o.m.color.copy(o.c);else o.m.color.set(BC[s.bancos])});
   g.stitchM.forEach(o=>{if(s.costura==='orig')o.m.color.copy(o.c);else o.m.color.set(s.costura)});
   g.calM.forEach(o=>{if(s.pinca==='#c8102e')o.m.color.copy(o.c);else o.m.color.set(s.pinca)});
@@ -947,6 +1057,15 @@ function sw(g,o){const on=S[g.k]===o[0];return`<button type="button" class="sw-b
 
 function pane(){
  const el=document.getElementById('pane');
+ if(tab==='a'){
+  const list=accFor(S.model),sel=new Set(accSel(S)),cats=[...new Set(list.map(a=>a.cat))],kp=KP(S);
+  const eff=e=>[e.hp?`+${Math.round(e.hp*100)}% cv`:'',e.t?`${String(e.t).replace('.',',')} s no 0 a 100`:'',e.h?`${e.h>0?'+':''}${e.h} dirigibilidade`:'',e.v?`${e.v>0?'+':''}${Math.round(e.v*100)}% vel. máx.`:''].filter(Boolean).join(' · ');
+  const tot=list.filter(a=>sel.has(a.id)).reduce((t,a)=>t+Math.round(a.p*kp/50)*50,0);
+  el.innerHTML=`<div class="acch"><b>${list.length} acessórios compatíveis com ${esc(CARS[S.model].n)}</b><span>${sel.size} escolhido${sel.size===1?'':'s'}${sel.size?' · '+brl(tot):''}</span></div>`+
+   cats.map(c=>`<div class="grp"><h3>${c}</h3><div class="accl">${list.filter(a=>a.cat===c).map(a=>`<button type="button" class="acci" data-acc="${a.id}" aria-pressed="${sel.has(a.id)}"><span>${esc(a.n)}${eff(a.eff)?`<small>${eff(a.eff)}</small>`:''}</span><b>${brl(Math.round(a.p*kp/50)*50)}</b></button>`).join('')}</div></div>`).join('')+
+   `<p class="note">Só aparecem as peças que servem neste carro, levando em conta motor turbo ou aspirado, tração, câmbio, carroceria e ano. Os acessórios escolhidos entram no total e na lista de compras.</p><button type="button" class="fin" data-fin>Concluir modificação</button>`;
+  return;
+ }
  if(tab==='g'){
   const pr=parts(S),bs=ld('garagem.projetos')||[];
   el.innerHTML=`<div class="grp"><h3>Lista de compras <span>${pr.length} peça${pr.length===1?'':'s'}</span></h3>
@@ -996,6 +1115,7 @@ document.getElementById('pre').addEventListener('click',e=>{const b=e.target.clo
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;if(R3){if(tab==='i')R3.go('dentro');else if(R3.inside())R3.go('tres')}document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));pane()});
 const pn=document.getElementById('pane');
 pn.addEventListener('click',e=>{
+ const ac=e.target.closest('[data-acc]');if(ac){const cur=new Set(accSel(S)),id=ac.dataset.acc;cur.has(id)?cur.delete(id):cur.add(id);set({acc:[...cur].join(',')});return}
  const b=e.target.closest('[data-k]');if(b){set({[b.dataset.k]:b.dataset.v});return}
  const l=e.target.closest('[data-ld]');if(l){const bs=ld('garagem.projetos')||[];if(bs[l.dataset.ld]){const o=Object.assign({},BASE,bs[l.dataset.ld].s);if(!CARS[o.model])o.model='golf';set(o)}return}
  const r=e.target.closest('[data-rm]');if(r){const bs=ld('garagem.projetos')||[];bs.splice(+r.dataset.rm,1);sv('garagem.projetos',bs);pane();return}
